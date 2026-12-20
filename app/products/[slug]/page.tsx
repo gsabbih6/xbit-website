@@ -26,9 +26,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
+  const title = `${product.name} - ${product.cardTagline}`;
   return {
-    title: `${product.name} - ${product.tagline} | Xbit Innovations`,
+    title,
     description: product.heroDescription,
+    openGraph: {
+      type: 'website',
+      siteName: 'Xbit Innovations',
+      locale: 'en_US',
+      title,
+      description: product.heroDescription,
+      images: [`https://xbitinnovations.com${product.bannerImage ?? product.image}`],
+    },
   };
 }
 
@@ -107,7 +116,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-brand-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
             <div className="max-w-7xl mx-auto flex justify-center relative z-10">
-              {product.badge.includes('App') || product.badge.includes('iOS') ? (
+              {!product.browserAddress ? (
                 /* Mobile App Phone Frame Mockup with glow shadow */
                 <div className="relative w-full max-w-[300px] aspect-[9/16] overflow-hidden border border-brand-primary/20 bg-brand-dark-surface shadow-[0_0_50px_rgba(0,242,254,0.12)] rounded-[32px] p-2 ring-1 ring-white/5 transition-all duration-500 hover:shadow-[0_0_60px_rgba(0,242,254,0.18)]">
                   <div className="absolute top-4 left-1/2 transform -translate-x-1/2 w-32 h-4 bg-black rounded-full z-20 flex items-center justify-center">
@@ -120,7 +129,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       fill
                       sizes="300px"
                       className="object-cover"
-                      priority
+                      preload
                     />
                   </div>
                 </div>
@@ -135,7 +144,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <span className="w-2.5 h-2.5 rounded-full bg-white/10" />
                     </div>
                     <div className="text-[10px] font-mono text-brand-primary/80 px-8 py-0.5 bg-brand-dark border border-brand-primary/10 rounded max-w-xs truncate">
-                      {product.slug === 'xrpay' ? 'xrpay.it/dashboard' : 'molsim.xbit.net/workspace'}
+                      {product.browserAddress}
                     </div>
                     <div className="w-12" /> {/* spacer */}
                   </div>
@@ -143,11 +152,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-dark">
                     <Image 
                       src={product.image} 
-                      alt={`${product.name} interface`}
+                      alt={product.imageAlt ?? `${product.name} interface`}
                       fill
                       sizes="(max-width: 1200px) 100vw, 1200px"
                       className="object-cover opacity-90 transition-transform duration-700 hover:scale-[1.01]"
-                      priority
+                      preload
                     />
                   </div>
                 </div>
@@ -210,7 +219,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <ul className="space-y-4 text-sm text-[oklch(65%_0.01_230)] font-sans">
                   {product.keyFeatures.map((feat, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <span className="text-brand-primary font-mono text-xs mt-0.5">//</span>
+                      <span aria-hidden="true" className="text-brand-primary font-mono text-xs mt-0.5">{'//'}</span>
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -242,7 +251,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <span className="w-2 h-2 bg-brand-primary" />
                   <span className="font-mono text-xs uppercase tracking-widest text-white">System Architecture</span>
                 </div>
-                <span className="font-mono text-[10px] text-[oklch(40%_0.01_230)]">REV. 2026.07</span>
+                <span className="font-mono text-[10px] text-[oklch(40%_0.01_230)]">REV. {product.revision}</span>
               </div>
               
               <div className="prose prose-invert max-w-none">

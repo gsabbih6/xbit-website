@@ -6,41 +6,13 @@ import ServicesGrid from '@/app/components/ServicesGrid';
 import StatsCounter from '@/app/components/StatsCounter';
 import CTASection from '@/app/components/CTASection';
 import Footer from '@/app/components/Footer';
+import products from '@/app/data/products.json';
 
-const PRODUCTS = [
-  {
-    slug: 'xrpay',
-    name: 'XRPay',
-    tagline: 'Non-custodial commerce platform',
-    badge: 'Flagship',
-    image: '/products/xrpay-dashboard.png',
-    gridClass: 'md:col-span-2 aspect-[16/10]',
-  },
-  {
-    slug: 'xrpay-cash',
-    name: 'XRPay Cash',
-    tagline: 'Crypto-to-bank mobile app',
-    badge: 'iOS App',
-    image: '/products/xrpay-cash-app.png',
-    gridClass: 'md:col-span-1 aspect-[9/16] md:aspect-auto',
-  },
-  {
-    slug: 'meshada',
-    name: 'Meshada',
-    tagline: 'AI-powered style discovery',
-    badge: 'Mobile App',
-    image: '/products/meshada-app.jpg',
-    gridClass: 'md:col-span-1 aspect-[9/16] md:aspect-auto',
-  },
-  {
-    slug: 'molsim',
-    name: 'MolSim',
-    tagline: 'Molecular simulation platform',
-    badge: 'Research',
-    image: '/products/molsim-dashboard.jpg',
-    gridClass: 'md:col-span-2 aspect-[16/10]',
-  },
-];
+function portfolioLayout(product: (typeof products)[number]) {
+  if (product.bannerImage) return 'md:col-span-3 aspect-video md:aspect-[3/1]';
+  if (product.browserAddress) return 'md:col-span-2 aspect-[16/10]';
+  return 'aspect-[9/16] md:aspect-auto';
+}
 
 export default function Home() {
   return (
@@ -69,20 +41,20 @@ export default function Home() {
 
             {/* Balanced Bento Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {PRODUCTS.map((product) => (
+              {products.map((product) => (
                 <Link
-                  key={product.name}
+                  key={product.slug}
                   href={`/products/${product.slug}`}
-                  className={`group relative bg-brand-dark-surface border border-[oklch(18%_0.01_230)] rounded-2xl overflow-hidden transition-all duration-400 hover:border-brand-primary/40 min-h-[320px] ${product.gridClass}`}
+                  className={`group relative w-full bg-brand-dark-surface border border-[oklch(18%_0.01_230)] rounded-2xl overflow-hidden transition-all duration-400 hover:border-brand-primary/40 min-h-[320px] ${portfolioLayout(product)}`}
                 >
                   {/* Full Card Image Background */}
                   <div className="absolute inset-0 w-full h-full overflow-hidden">
                     <Image
-                      src={product.image}
-                      alt={`${product.name} — ${product.tagline}`}
+                      src={product.bannerImage ?? product.image}
+                      alt=""
                       fill
                       className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes={product.bannerImage ? '(max-width: 1280px) 100vw, 1232px' : '(max-width: 768px) 100vw, 50vw'}
                     />
                     {/* Multi-layered Vignette / Gradient Overlay to ensure text readability */}
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-transparent" />
@@ -98,7 +70,7 @@ export default function Home() {
                       {product.name}
                     </h3>
                     <p className="text-[oklch(65%_0.01_230)] text-sm mt-1.5 leading-relaxed max-w-sm">
-                      {product.tagline}
+                      {product.cardTagline}
                     </p>
                   </div>
                 </Link>

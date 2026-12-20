@@ -2,9 +2,12 @@
   {
     "slug": "xrpay",
     "name": "XRPay",
+    "revision": "2026.07",
+    "cardTagline": "Non-custodial commerce platform",
     "tagline": "Non-custodial digital asset payment rails for modern enterprise.",
     "badge": "Flagship",
     "image": "/products/xrpay-dashboard.png",
+    "browserAddress": "xrpay.it/dashboard",
     "externalUrl": "https://xrpay.it",
     "ctaText": "Visit XRPay.it",
     "heroDescription": "A decentralized payment gateway designed to let merchants accept XRP and RLUSD directly from customers, eliminating card networks, reducing transaction costs to fractions of a cent, and settling instantly.",
@@ -23,6 +26,8 @@
   {
     "slug": "xrpay-cash",
     "name": "XRPay Cash",
+    "revision": "2026.07",
+    "cardTagline": "Crypto-to-bank mobile app",
     "tagline": "Instant off-ramp from digital wallets to local bank accounts.",
     "badge": "iOS App",
     "image": "/products/xrpay-cash-app.png",
@@ -44,6 +49,8 @@
   {
     "slug": "meshada",
     "name": "Meshada",
+    "revision": "2026.07",
+    "cardTagline": "AI-powered style discovery",
     "tagline": "AI-driven style curation and aesthetic discovery.",
     "badge": "Mobile App",
     "image": "/products/meshada-app.jpg",
@@ -65,9 +72,12 @@
   {
     "slug": "molsim",
     "name": "MolSim",
+    "revision": "2026.07",
+    "cardTagline": "Molecular simulation platform",
     "tagline": "Cloud-native molecular dynamics orchestration dashboard.",
     "badge": "Research",
     "image": "/products/molsim-dashboard.jpg",
+    "browserAddress": "molsim.xbit.net/workspace",
     "externalUrl": null,
     "ctaText": "Request Enterprise Demo",
     "heroDescription": "A computational research dashboard that abstracts complex cluster setup, letting biotech and materials scientists configure and run high-performance molecular dynamics simulations.",
@@ -82,5 +92,31 @@
       "Automated topology and force field generation"
     ],
     "techStack": ["Next.js", "Python", "GROMACS / OpenMM", "Slurm API", "Three.js / WebGL", "PostgreSQL"]
+  },
+  {
+    "slug": "airednow",
+    "name": "AiredNow",
+    "revision": "2026.12",
+    "cardTagline": "Ad verification and media monitoring",
+    "tagline": "Verify when ads aired on radio, TV, podcasts and online streams.",
+    "badge": "Broadcast",
+    "bannerImage": "/products/airednow-studio.webp",
+    "image": "/products/airednow-dashboard.png",
+    "imageAlt": "AiredNow demo showing a radio ad’s airtime, audio waveform and transcript in the review queue",
+    "browserAddress": "www.airednow.com",
+    "externalUrl": "https://www.airednow.com/",
+    "ctaText": "Visit AiredNow",
+    "heroDescription": "AiredNow helps advertisers and broadcasters check ad placements against recordings, track brand mentions and share proof of airing with clients.",
+    "problem": "An advertiser books a 30-second spot during the morning show. Did the station play the right version, in the right time slot, with the required disclaimer? Checking hours of recordings by hand makes that hard to answer across dozens of stations.",
+    "solution": "AiredNow compares booked placements with recordings from authorized feeds. Reviewers can jump to a match, listen to the clip and check the transcript against the script. If a spot ran late or a line was missing, they can send the station a link to the recording.",
+    "technicalArchitecture": "A Go service uses FFmpeg to record each feed in timestamped segments. Python workers compare the audio and video with reference ads and search transcripts for required phrases.\n\nApache Kafka carries these detections to Apache Flink, which groups overlapping matches by airtime so a spot that crosses two segments counts once. Reviewers use a Next.js dashboard to check each match against the recording. The system preserves the clip and review decision with a signed evidence record.",
+    "keyFeatures": [
+      "Compare booked spots with recorded airings",
+      "Match audio, video and spoken phrases",
+      "Review clips alongside timestamped transcripts",
+      "Track brand mentions across broadcasts and online news",
+      "Share expiring proof links and export PDF or CSV reports"
+    ],
+    "techStack": ["Next.js", "Go", "FFmpeg", "Python", "Apache Kafka", "Apache Flink", "PostgreSQL"]
   }
 ]
