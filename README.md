@@ -1,36 +1,20 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Xbit Innovations
 
-## Getting Started
+Use Node 24 (`nvm use`) and install dependencies with `npm ci`. Start the website with `npm run dev`.
 
-First, run the development server:
+## Lead inbox
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Open [the production inbox](https://www.xbitinnovations.com/admin/leads) and use the `LEADS_ADMIN_KEY` variable from the production website service in Railway. Keep it in a password manager. Sign out on shared devices. Rotating the key and redeploying invalidates existing sessions.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Both forms write directly to SQLite. The inbox refreshes every minute while open. Search by contact, project or notes and filter by form or status. Open a lead to reply from your mail app, change its status or save a private note. Archived leads are available under the status filter. Follow-up is manual.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Keep a single Node 24 website instance with a persistent volume mounted at `/data`. Railway supplies `RAILWAY_VOLUME_MOUNT_PATH`. Keep the volume attached across releases. The service refuses submissions when storage is missing.
+- Generate the private `LEADS_ADMIN_KEY` with `openssl rand -hex 32`. Never use a public variable for this key. Serve the inbox over HTTPS.
+- Back up the volume before replacing it. Use a volume snapshot or SQLite's backup command to include committed changes in the write-ahead log.
+- In development, use a separate key in `.env.local`. Local submissions default to `.data/leads.sqlite`. Outside Railway, a production build requires `LEADS_DATA_DIR` set to an existing absolute directory outside the web root.
 
-## Learn More
+### Checks
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint`, `npm run build` and `npm run test:leads`. The integration tests start local production servers with temporary databases and keys. They cover both forms, duplicate retries, restart persistence, access control, status updates, stale edits, sign-out and storage failure.

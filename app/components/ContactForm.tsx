@@ -27,6 +27,7 @@ const BUDGET_OPTIONS = [
 interface FormData {
   name: string;
   email: string;
+  website: string;
   phone: string;
   company: string;
   service: string;
@@ -37,6 +38,7 @@ interface FormData {
 const INITIAL: FormData = {
   name: '',
   email: '',
+  website: '',
   phone: '',
   company: '',
   service: '',
@@ -229,6 +231,11 @@ export default function ContactForm() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
+        <input
+          type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+          className="sr-only" value={form.website}
+          onChange={(event) => update('website', event.target.value)}
+        />
         {/* STEP 1: The Goal */}
         <div className={`transition-all duration-500 ${step === 1 ? 'block opacity-100' : 'hidden opacity-0'}`}>
           <h2 className="font-display text-2xl md:text-3xl font-bold text-[oklch(95%_0.01_230)] mb-2">
@@ -303,6 +310,7 @@ export default function ContactForm() {
               </label>
               <textarea
                 id="contact-message"
+                maxLength={4000}
                 rows={5}
                 aria-invalid={!!errors.message}
                 value={form.message}
@@ -378,6 +386,8 @@ export default function ContactForm() {
                 </label>
                 <input
                   id="contact-name"
+                  maxLength={120}
+                  autoComplete="name"
                   type="text"
                   aria-invalid={!!errors.name}
                   value={form.name}
@@ -393,6 +403,8 @@ export default function ContactForm() {
                 </label>
                 <input
                   id="contact-email"
+                  maxLength={200}
+                  autoComplete="email"
                   type="email"
                   aria-invalid={!!errors.email}
                   value={form.email}
@@ -411,6 +423,8 @@ export default function ContactForm() {
                 </label>
                 <input
                   id="contact-phone"
+                  maxLength={50}
+                  autoComplete="tel"
                   type="tel"
                   value={form.phone}
                   onChange={(e) => update('phone', e.target.value)}
@@ -424,6 +438,8 @@ export default function ContactForm() {
                 </label>
                 <input
                   id="contact-company"
+                  maxLength={160}
+                  autoComplete="organization"
                   type="text"
                   value={form.company}
                   onChange={(e) => update('company', e.target.value)}

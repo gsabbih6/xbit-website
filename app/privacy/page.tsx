@@ -176,10 +176,10 @@ const sections = [
         <p>
           Information may be shared with providers that support hosting, storage,
           authentication, email, customer support, payments, analytics, and
-          advertising, where those services are used. Our website inquiry workflow
-          may use Google Sheets for storage. Meeting scheduling uses Calendly;
-          loading or using its embedded calendar lets Calendly receive information
-          from your browser. See the{' '}
+          advertising, where those services are used. We store new contact and build plan
+          requests in a private database on our hosting provider, Railway.
+          We use Calendly to schedule meetings. When you load or use the
+          embedded calendar, Calendly receives information from your browser. See the{' '}
           <a className={linkClass} href="https://calendly.com/legal/privacy-notice">
             Calendly Privacy Notice
           </a>.
@@ -381,7 +381,7 @@ export default function PrivacyPage() {
               choices available to you.
             </p>
             <p className="text-sm text-[oklch(65%_0.01_230)] mt-6">
-              Effective and last updated: <time dateTime="2026-10-10">October 10, 2026</time>
+              Effective and last updated: <time dateTime="2026-12-19">December 19, 2026</time>
             </p>
           </div>
         </header>
