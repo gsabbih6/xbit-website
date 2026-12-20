@@ -1,0 +1,101 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+  overflow: hidden;
+  padding-top: var(--header-height);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.layout {
+  display: grid;
+  align-items: center;
+  padding-block: clamp(3rem, 9vw, 5rem) 0;
+}
+
+.title {
+  font-size: clamp(2.75rem, 15.3vw, 5.75rem);
+  font-weight: 600;
+  line-height: 0.99;
+  letter-spacing: -0.05em;
+  word-spacing: 0.06em;
+  margin: 1.55rem 0;
+}
+
+.description {
+  color: var(--muted);
+  max-width: 29em;
+  font-size: clamp(1rem, 1.42vw, 1.25rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.art {
+  position: relative;
+  width: min(96vw, 460px);
+  justify-self: center;
+  margin: 0.5rem -6vw 0;
+  mix-blend-mode: screen;
+}
+
+/* Keep the drafting grid behind the illustration and out of the copy. */
+.art::before {
+  content: '';
+  position: absolute;
+  inset: -25% -45%;
+  background-image:
+    linear-gradient(to right, #9fbab91a 1px, transparent 1px),
+    linear-gradient(to bottom, #9fbab91a 1px, transparent 1px);
+  background-size: 58px 58px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse closest-side, #000 28%, transparent);
+}
+
+.art img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  mask-image: radial-gradient(ellipse, black 56%, transparent 76%);
+}
+
+@media (min-width: 50rem) {
+  .layout {
+    grid-template-columns: 52% 48%;
+    padding-block: clamp(3.5rem, 5.7vw, 5.5rem);
+    min-height: clamp(34rem, 45vw, 41rem);
+  }
+
+  .title {
+    font-size: clamp(4rem, 7.5vw, 6.9rem);
+    margin: 1.7rem 0 1.9rem;
+  }
+
+  .description {
+    max-width: min(95%, 27em);
+  }
+
+  .art {
+    width: 106%;
+    margin: 0 -4% -3% 0;
+    height: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .art::before {
+    inset: auto -45%;
+    height: auto;
+    aspect-ratio: 1.18;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art img {
+    animation: assemble 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes assemble {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

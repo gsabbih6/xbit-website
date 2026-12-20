@@ -2,16 +2,17 @@
 
 import { useState, type FormEvent, useEffect } from 'react';
 import Link from 'next/link';
+import { BriefcaseBusiness, Cloud, CodeXml, CreditCard, Ellipsis, ShieldCheck, Smartphone, Users } from 'lucide-react';
 
 const SERVICE_OPTIONS = [
-  { id: 'Custom Software Development', icon: '💻', desc: 'End-to-end product engineering' },
-  { id: 'IT Consulting & Strategy', icon: '🧠', desc: 'Technology roadmaps & audits' },
-  { id: 'Cloud Solutions', icon: '☁️', desc: 'Migration, optimization & DevOps' },
-  { id: 'Blockchain & FinTech', icon: '⛓️', desc: 'DeFi protocols & smart contracts' },
-  { id: 'Cybersecurity', icon: '🔒', desc: 'Audits & proactive protection' },
-  { id: 'Mobile Development', icon: '📱', desc: 'Native & cross-platform apps' },
-  { id: 'Staff Augmentation', icon: '👥', desc: 'Embedded senior engineers' },
-  { id: 'Other', icon: '✨', desc: 'Something else entirely' },
+  { id: 'Custom Software Development', icon: CodeXml, desc: 'End-to-end product engineering' },
+  { id: 'IT Consulting & Strategy', icon: BriefcaseBusiness, desc: 'Technology roadmaps & audits' },
+  { id: 'Cloud Solutions', icon: Cloud, desc: 'Migration, optimization & DevOps' },
+  { id: 'Blockchain & FinTech', icon: CreditCard, desc: 'DeFi protocols & smart contracts' },
+  { id: 'Cybersecurity', icon: ShieldCheck, desc: 'Audits & proactive protection' },
+  { id: 'Mobile Development', icon: Smartphone, desc: 'Native & cross-platform apps' },
+  { id: 'Staff Augmentation', icon: Users, desc: 'Embedded senior engineers' },
+  { id: 'Other', icon: Ellipsis, desc: 'Something else entirely' },
 ];
 
 const BUDGET_OPTIONS = [
@@ -57,7 +58,7 @@ export default function ContactForm() {
       const formEl = document.getElementById('contact-flow');
       if (formEl) {
         const y = formEl.getBoundingClientRect().top + window.scrollY - 100;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        window.scrollTo({ top: y });
       }
     }
   }, [step]);
@@ -110,11 +111,14 @@ export default function ContactForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!validateStep(3)) return;
+    if (step !== 3) {
+      handleNext();
+      return;
+    }
+    if (isSubmitting || !validateStep(3)) return;
 
     setIsSubmitting(true);
     setSubmitError('');
-    
 
     try {
       const params = new URLSearchParams(window.location.search);
@@ -152,7 +156,7 @@ export default function ContactForm() {
 
   if (submitted) {
     return (
-      <div role="status" aria-live="polite" className="flex flex-col items-center justify-center text-center py-20 bg-[oklch(12%_0.01_230)] border border-[oklch(20%_0.015_230)] rounded-2xl">
+      <div role="status" aria-live="polite" className="flex flex-col items-center justify-center text-center py-20 bg-brand-dark-surface border border-white/15 rounded-2xl">
         <div className="w-16 h-16 rounded-full border-2 border-brand-primary flex items-center justify-center mb-6">
           <svg
             width="32"
@@ -187,12 +191,12 @@ export default function ContactForm() {
   }
 
   const inputBase =
-    'w-full bg-[oklch(10%_0.01_230)] border rounded-xl px-4 py-3.5 text-base text-[oklch(90%_0.01_230)] placeholder:text-[oklch(40%_0.01_230)] outline-none transition-all duration-300 focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/30 shadow-inner shadow-black/20';
+    'w-full bg-[oklch(10%_0.01_230)] border rounded-xl px-4 py-3.5 text-base text-[oklch(90%_0.01_230)] placeholder:text-slate-400 scheme-dark outline-none transition-all duration-300 focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/30 shadow-inner shadow-black/20';
   const inputBorder = (field: keyof FormData) =>
-    errors[field] ? 'border-red-500/70' : 'border-[oklch(22%_0.01_230)] hover:border-[oklch(30%_0.01_230)]';
+    errors[field] ? 'border-red-500/70' : 'border-white/30 hover:border-white/50';
 
   return (
-    <div id="contact-flow" className="w-full bg-[oklch(12%_0.01_230)] border border-[oklch(20%_0.015_230)] rounded-2xl p-6 md:p-10 shadow-2xl">
+    <div id="contact-flow" className="w-full bg-[oklch(12%_0.01_230)] border border-[oklch(20%_0.015_230)] scroll-mt-6 rounded-xl p-4 sm:p-7">
       {/* Progress Indicator */}
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-3">
@@ -204,7 +208,7 @@ export default function ContactForm() {
                     ? 'bg-brand-primary text-brand-dark ring-4 ring-brand-primary/20'
                     : step > i
                     ? 'bg-[oklch(30%_0.01_230)] text-white'
-                    : 'bg-[oklch(18%_0.01_230)] text-[oklch(40%_0.01_230)]'
+                    : 'bg-[oklch(18%_0.01_230)] text-[var(--muted)]'
                 }`}
               >
                 {step > i ? '✓' : i}
@@ -219,7 +223,7 @@ export default function ContactForm() {
             </div>
           ))}
         </div>
-        <span className="text-[oklch(50%_0.01_230)] text-sm font-medium hidden md:block">
+        <span className="text-[var(--muted)] text-sm font-medium hidden md:block">
           Step {step} of 3
         </span>
       </div>
@@ -228,10 +232,10 @@ export default function ContactForm() {
         {/* STEP 1: The Goal */}
         <div className={`transition-all duration-500 ${step === 1 ? 'block opacity-100' : 'hidden opacity-0'}`}>
           <h2 className="font-display text-2xl md:text-3xl font-bold text-[oklch(95%_0.01_230)] mb-2">
-            What are you looking to achieve?
+            What do you need?
           </h2>
           <p className="text-[oklch(60%_0.01_230)] mb-8">
-            Select the primary focus of your project so we can route you to the right technical lead.
+            Choose the closest match.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -240,23 +244,24 @@ export default function ContactForm() {
               return (
                 <button
                   key={opt.id}
+                  aria-pressed={isSelected}
                   type="button"
                   onClick={() => {
                     update('service', opt.id);
                     setErrors({}); // clear error
                   }}
-                  className={`text-left flex items-start gap-4 p-5 rounded-xl border transition-all duration-300 ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
                     isSelected
                       ? 'bg-brand-primary/10 border-brand-primary shadow-[0_0_15px_rgba(30,195,179,0.1)]'
                       : 'bg-[oklch(10%_0.01_230)] border-[oklch(22%_0.01_230)] hover:border-[oklch(35%_0.01_230)] hover:bg-[oklch(14%_0.01_230)]'
                   }`}
                 >
-                  <span className="text-2xl mt-0.5" aria-hidden="true">{opt.icon}</span>
+                  <opt.icon className="mt-1 size-5 shrink-0 text-brand-primary" aria-hidden="true" />
                   <div>
                     <span className={`block font-semibold mb-1 ${isSelected ? 'text-brand-primary' : 'text-[oklch(90%_0.01_230)]'}`}>
                       {opt.id}
                     </span>
-                    <span className="block text-xs text-[oklch(55%_0.01_230)]">
+                    <span className="block text-xs text-[var(--muted)]">
                       {opt.desc}
                     </span>
                   </div>
@@ -359,10 +364,10 @@ export default function ContactForm() {
         {/* STEP 3: Contact Info */}
         <div className={`transition-all duration-500 ${step === 3 ? 'block opacity-100' : 'hidden opacity-0'}`}>
           <h2 className="font-display text-2xl md:text-3xl font-bold text-[oklch(95%_0.01_230)] mb-2">
-            Who are we speaking with?
+            How can we reach you?
           </h2>
           <p className="text-[oklch(60%_0.01_230)] mb-8">
-            Almost done. We just need a few details to get in touch.
+            We’ll reply to your work email.
           </p>
 
           <div className="space-y-5">

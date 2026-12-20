@@ -1,99 +1,60 @@
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowRight, Plus } from 'lucide-react';
 
 const SERVICES = [
   {
-    num: '01',
-    title: 'Custom Software Development',
+    title: 'Custom software development',
     description:
-      'End-to-end product engineering tailored to your business processes. From architecture through deployment, we build systems that scale with you.',
-    featured: true,
+      'We scope a first release, design the architecture, and build the web app, APIs, and internal tools your team needs. We can also take over a stalled codebase.',
   },
   {
-    num: '02',
-    title: 'IT Consulting & Strategy',
+    title: 'IT consulting & strategy',
     description:
-      'Technology roadmaps, infrastructure audits, and digital transformation strategies that align IT investments with business outcomes.',
-    featured: true,
+      'We review your existing systems, identify the biggest risks, and help you decide what to keep, replace, or build next.',
   },
   {
-    num: '03',
-    title: 'Cloud Solutions',
+    title: 'Cloud infrastructure',
     description:
-      'Migration, optimization, and managed cloud infrastructure across AWS, Azure, and GCP. Reduce costs while improving reliability.',
+      'We move applications to AWS, Azure, or Google Cloud, automate deployments, and track reliability and costs after launch.',
   },
   {
-    num: '04',
-    title: 'Blockchain & FinTech',
+    title: 'Blockchain & fintech',
     description:
-      'Smart contracts, DeFi protocols, and payment integrations. We build secure financial technology for the modern economy.',
+      'We connect payment systems, wallets, and bank integrations, from the customer checkout to the tools your finance team uses to reconcile payments.',
   },
   {
-    num: '05',
     title: 'Cybersecurity',
     description:
-      'Vulnerability assessments, compliance frameworks, and security-first architecture to protect your most critical assets.',
+      'We assess your application and infrastructure, prioritize security fixes, and work with your engineers to close the gaps.',
   },
   {
-    num: '06',
-    title: 'Mobile Development',
+    title: 'Mobile development',
     description:
-      'Native and cross-platform mobile applications that deliver exceptional user experiences on every device.',
+      'We design and ship iOS and Android apps, connect them to your existing services, and help your team manage store releases.',
   },
 ];
 
 export default function ServicesGrid() {
   return (
-    <section className="bg-brand-dark py-24 md:py-32 border-b border-[oklch(20%_0.01_230)] relative">
-      {/* Background Dot Matrix */}
-      <div className="absolute inset-0 bg-dot-matrix pointer-events-none opacity-50" />
-
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Section header */}
-        <div className="mb-20 max-w-2xl">
-          <div className="flex items-center gap-4 mb-6 font-mono text-xs text-brand-primary uppercase tracking-widest">
-            <span>[ SYSTEM_CAPABILITIES ]</span>
-            <div className="h-px bg-[oklch(30%_0.01_230)] flex-1" />
-          </div>
-          <h2
-            className="font-display font-bold text-white leading-tight mb-6"
-            style={{ fontSize: 'clamp(2.5rem, 5vw + 0.5rem, 4rem)' }}
-          >
-            Engineering Output.
-          </h2>
-          <p className="text-[oklch(60%_0.01_230)] text-lg md:text-xl">
-            We don't do theory. We ship production-grade systems designed for performance, security, and scale.
-          </p>
+    <section id="services" aria-labelledby="services-title" className="border-y border-white/10 bg-brand-dark-surface">
+      <div className="site-width grid gap-10 py-16 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-20">
+        <div>
+          <p className="eyebrow mb-5">Services</p>
+          <h2 id="services-title" className="section-title">How we can help</h2>
+          <Link href="/solutions" className="mt-6 inline-flex min-h-11 items-center gap-3 font-semibold text-brand-primary hover:text-brand-light">
+            Explore industry solutions <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-
-        {/* Industrial Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[oklch(20%_0.01_230)] border border-[oklch(20%_0.01_230)]">
-          {SERVICES.map((service, idx) => (
-            <div
-              key={service.num}
-              className="group relative bg-brand-dark p-10 transition-colors duration-300 hover:bg-[#0a0a0c]"
-            >
-              {/* Highlight bar on hover */}
-              <div className="absolute top-0 left-0 w-full h-1 bg-brand-primary transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100" />
-              
-              <div className="flex justify-between items-start mb-20">
-                <span className="font-mono text-xs text-brand-primary tracking-widest border border-brand-primary/20 px-2 py-1 bg-brand-primary/5">
-                  ID_{service.num}
-                </span>
-                <ArrowRight className="text-[oklch(30%_0.01_230)] w-5 h-5 transition-all group-hover:text-brand-primary group-hover:translate-x-1" />
-              </div>
-
-              <h3 className="font-display text-2xl font-bold text-white">
-                {service.title}
-              </h3>
-            </div>
+        <div className="border-t border-white/15">
+          {SERVICES.map(({ title, description }) => (
+            <details key={title} className="group border-b border-white/15">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-xl font-medium tracking-tight text-brand-light transition-colors hover:text-brand-primary sm:text-2xl [&::-webkit-details-marker]:hidden">
+                {title}
+                <Plus className="size-5 shrink-0 text-brand-primary group-open:rotate-45 motion-safe:transition-transform" aria-hidden="true" />
+              </summary>
+              <p className="max-w-prose pb-6 pr-6 leading-relaxed text-[var(--muted)]">{description}</p>
+            </details>
           ))}
-        </div>
-        
-        <div className="mt-16 flex justify-center md:justify-start">
-           <Link href="/solutions" className="font-mono text-sm text-brand-primary uppercase tracking-widest hover:text-white transition-colors flex items-center gap-2">
-             Explore All Capabilities <ArrowRight className="w-4 h-4" />
-           </Link>
         </div>
       </div>
     </section>

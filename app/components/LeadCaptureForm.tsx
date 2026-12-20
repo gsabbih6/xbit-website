@@ -44,12 +44,7 @@ export default function LeadCaptureForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!form.name.trim() || !form.service || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      setStatus('error');
-      setError('Please add your name, a valid email, and the closest project type.');
-      return;
-    }
-
+    if (status === 'submitting') return;
     setStatus('submitting');
     setError('');
 
@@ -90,46 +85,46 @@ export default function LeadCaptureForm() {
 
   if (status === 'success') {
     return (
-      <div className="min-h-[430px] flex flex-col justify-center" role="status" aria-live="polite">
-        <span className="w-12 h-12 border border-brand-primary flex items-center justify-center text-brand-primary mb-7">
+      <div className="min-h-72 flex flex-col justify-center" role="status" aria-live="polite">
+        <span className="size-12 rounded-full border border-brand-primary flex items-center justify-center text-brand-primary mb-7">
           <Check className="w-6 h-6" aria-hidden="true" />
         </span>
-        <p className="font-mono text-xs text-brand-primary uppercase tracking-[0.18em] mb-4">
-          Request received
-        </p>
+
         <h3 className="font-display text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
-          Your build plan is in the queue.
+          We received your request.
         </h3>
         <p className="text-[oklch(68%_0.01_230)] leading-relaxed max-w-md">
-          We&apos;ll review the request and reply within one business day with useful next steps—not a canned sales sequence.
+          A technical lead will email your build plan within one business day.
         </p>
       </div>
     );
   }
 
   const fieldClass =
-    'w-full h-12 bg-[oklch(9%_0.01_230)] border border-[oklch(24%_0.015_230)] px-4 text-sm text-white placeholder:text-[oklch(43%_0.01_230)] transition-colors hover:border-[oklch(34%_0.02_230)] focus:border-brand-primary outline-none';
+    'block w-full rounded-lg bg-brand-dark-surface border border-white/30 px-4 text-base text-brand-light placeholder:text-slate-400 transition-colors hover:border-white/50 focus:border-brand-primary focus:ring-1 focus:ring-brand-primary scheme-dark';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="relative min-w-0 space-y-5" aria-label="Request a build plan">
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="lead-name" className="block text-xs font-semibold text-[oklch(72%_0.01_230)] mb-2">
+          <label htmlFor="lead-name" className="block text-sm font-medium text-brand-light mb-2">
             Your name
           </label>
           <input
             id="lead-name"
             name="name"
             autoComplete="name"
+            maxLength={120}
+            pattern=".*\S.*"
             required
             value={form.name}
             onChange={(event) => update('name', event.target.value)}
-            className={fieldClass}
+            className={`${fieldClass} h-12`}
             placeholder="Jane Doe"
           />
         </div>
         <div>
-          <label htmlFor="lead-email" className="block text-xs font-semibold text-[oklch(72%_0.01_230)] mb-2">
+          <label htmlFor="lead-email" className="block text-sm font-medium text-brand-light mb-2">
             Work email
           </label>
           <input
@@ -137,17 +132,19 @@ export default function LeadCaptureForm() {
             name="email"
             type="email"
             autoComplete="email"
+            maxLength={200}
+            pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
             required
             value={form.email}
             onChange={(event) => update('email', event.target.value)}
-            className={fieldClass}
+            className={`${fieldClass} h-12`}
             placeholder="jane@company.com"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="lead-service" className="block text-xs font-semibold text-[oklch(72%_0.01_230)] mb-2">
+        <label htmlFor="lead-service" className="block text-sm font-medium text-brand-light mb-2">
           What do you need?
         </label>
         <select
@@ -156,7 +153,7 @@ export default function LeadCaptureForm() {
           required
           value={form.service}
           onChange={(event) => update('service', event.target.value)}
-          className={`${fieldClass} appearance-none cursor-pointer`}
+          className={`${fieldClass} h-12 cursor-pointer`}
         >
           <option value="">Choose the closest match</option>
           {PROJECT_TYPES.map((projectType) => (
@@ -168,17 +165,18 @@ export default function LeadCaptureForm() {
       </div>
 
       <div>
-        <label htmlFor="lead-message" className="block text-xs font-semibold text-[oklch(72%_0.01_230)] mb-2">
-          One sentence about the project <span className="font-normal text-[oklch(48%_0.01_230)]">(optional)</span>
+        <label htmlFor="lead-message" className="block text-sm font-medium text-brand-light mb-2">
+          Project details <span className="font-normal text-[var(--muted)]">(optional)</span>
         </label>
         <textarea
           id="lead-message"
           name="message"
           rows={3}
+          maxLength={4000}
           value={form.message}
           onChange={(event) => update('message', event.target.value)}
-          className={`${fieldClass} h-auto py-3 resize-none`}
-          placeholder="We need to replace our manual operations workflow..."
+          className={`${fieldClass} min-h-28 resize-y py-3`}
+          placeholder="We need to replace a spreadsheet that tracks orders."
         />
       </div>
 
@@ -206,20 +204,17 @@ export default function LeadCaptureForm() {
       <button
         type="submit"
         disabled={status === 'submitting'}
-        className="btn-primary w-full h-14 bg-brand-primary text-brand-dark font-bold text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="action-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {status === 'submitting' ? 'Sending request…' : 'Get My Free Build Plan'}
+        {status === 'submitting' ? 'Sending request…' : 'Get my free build plan'}
         {status !== 'submitting' && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
       </button>
 
-      <p className="text-[11px] text-[oklch(48%_0.01_230)] leading-relaxed">
-        No mailing list. No obligation. A technical lead reviews every request.
-      </p>
-      <p className="text-xs text-[oklch(65%_0.01_230)] leading-relaxed">
-        Learn how we handle your information in our{' '}
+      <p className="text-xs leading-relaxed text-[var(--muted)]">
+        No obligation. We won’t add you to a mailing list.{' '}
         <Link href="/privacy" className="underline underline-offset-4 hover:text-brand-primary">
-          Privacy Policy
-        </Link>.
+          Privacy policy
+        </Link>
       </p>
     </form>
   );

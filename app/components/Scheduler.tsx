@@ -1,45 +1,23 @@
-'use client';
+import { ArrowUpRight } from 'lucide-react';
 
-import { useState } from 'react';
+const CALENDAR_URL = 'https://calendly.com/godfred-sabbih-xbitinnovations/30min';
 
 export default function Scheduler() {
-  const [loading, setLoading] = useState(true);
-
-  // Calendly widget URL customized with brand colors
-  // Primary color: 2dd4bf (Teal brand accent)
-  // Background color: 0c0d12 (Dark card surface brand-dark-surface)
-  // Text color: e5e7eb (Light grey text)
-  const calendlyUrl = 
-    'https://calendly.com/godfred-sabbih-xbitinnovations/30min' +
-    '?hide_landing_page_details=1' +
-    '&hide_gdpr_banner=1' +
-    '&background_color=0c0d12' +
-    '&text_color=e5e7eb' +
-    '&primary_color=2dd4bf';
-
   return (
-    <div className="relative w-full h-[580px] bg-brand-dark-surface rounded-xl overflow-hidden">
-      {/* Loading state spinner */}
-      {loading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-brand-dark-surface z-10">
-          <div className="w-10 h-10 border-2 border-brand-primary/20 border-t-brand-primary rounded-full animate-spin mb-4" />
-          <span className="text-xs text-[oklch(55%_0.01_230)] uppercase tracking-wider font-semibold">
-            Loading Calendar...
-          </span>
-        </div>
-      )}
-
-      {/* Calendly Inline Embed */}
+    <>
       <iframe
-        src={calendlyUrl}
-        width="100%"
-        height="100%"
-        frameBorder="0"
-        title="Schedule a Call"
-        onLoad={() => setLoading(false)}
-        className="w-full h-full border-none rounded-xl"
-        allow="geolocation; microphone; camera; midi; encrypted-media;"
+        src={`${CALENDAR_URL}?hide_landing_page_details=1&hide_gdpr_banner=1&background_color=0e1315&text_color=e5e7eb&primary_color=25dfb8`}
+        title="Schedule an intro call with Xbit Innovations"
+        className="h-[650px] w-full rounded-xl border border-white/15 bg-brand-dark-surface"
       />
-    </div>
+      <a
+        href={CALENDAR_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-primary hover:text-brand-light"
+      >
+        Open in Calendly <ArrowUpRight className="size-4" aria-hidden="true" />
+      </a>
+    </>
   );
 }

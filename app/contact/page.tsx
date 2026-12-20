@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageIntro from '@/app/components/PageIntro';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import ContactForm from '@/app/components/ContactForm';
@@ -42,90 +43,57 @@ export default function ContactPage() {
   return (
     <>
       <Navbar />
-      <main id="main-content" className="bg-brand-dark min-h-[100dvh] overflow-hidden">
-        {/* Technical Grid Background */}
-        <div className="absolute inset-0 bg-tech-grid pointer-events-none opacity-40" />
-
-        {/* ── Hero ── */}
-        <section className="relative pt-40 pb-16 px-6 md:px-12 border-b border-[oklch(20%_0.01_230)]">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-4 mb-8 font-mono text-xs text-brand-primary uppercase tracking-widest">
-              <span>[ INITIALIZE_CONNECTION ]</span>
-              <div className="h-px bg-brand-primary flex-1 opacity-30" />
-              <span>ACTIVE</span>
-            </div>
-            <h1
-              className="font-display font-bold leading-[1.05] text-white mb-6"
-              style={{
-                fontSize: 'clamp(2.5rem, 5vw + 1rem, 4.5rem)',
-              }}
-            >
-              Get a useful answer, <span className="text-brand-primary">not a sales pitch</span>.
-            </h1>
-            <p className="text-lg md:text-xl text-[oklch(60%_0.01_230)] max-w-2xl leading-relaxed">
-              Send the project details for a practical first-pass recommendation, or book a 30-minute call with a technical lead.
-            </p>
+      <main id="main-content">
+        <PageIntro
+          label="Contact"
+          title="Talk to an engineer"
+          description="Tell us what you’re working on or book an intro call with a technical lead."
+        >
+          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 font-semibold text-brand-primary">
+            <a href="#contact-flow" className="underline-offset-4 hover:underline">Send a project brief</a>
+            <a href="#calendar" className="underline-offset-4 hover:underline">Book a call</a>
           </div>
-        </section>
-
-        {/* ── Split Conversion Layout ── */}
-        <section className="relative py-20 px-6 md:px-12 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-            
-            {/* Left Column: Onboarding Wizard */}
-            <div className="space-y-6">
-              <div className="flex items-center gap-3 mb-6 font-mono text-xs text-brand-primary uppercase tracking-widest">
-                <span>01 // STEPPED_ONBOARDING</span>
-              </div>
+        </PageIntro>
+        <section className="site-width py-14 md:py-20">
+          <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-12">
+            <div className="min-w-0">
+              <p className="eyebrow mb-6">Project brief</p>
               <ContactForm />
             </div>
-
-            {/* Right Column: Calendly Embed */}
-            <div id="calendar" className="space-y-6 scroll-mt-28">
-              <div className="flex items-center gap-3 mb-6 font-mono text-xs text-brand-primary uppercase tracking-widest">
-                <span>02 // SECURE_CALENDAR_RESERVATION</span>
-              </div>
+            <div id="calendar" className="min-w-0 scroll-mt-6">
+              <h2 className="eyebrow mb-6">Book an intro call</h2>
               <Scheduler />
             </div>
           </div>
-
-          {/* Technical Status / Contact Details Metadata Bar */}
-          <div className="mt-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 border-t border-[oklch(20%_0.01_230)] pt-12 font-mono text-xs text-[oklch(50%_0.01_230)]">
+          <dl className="mt-16 grid gap-6 border-t border-white/15 pt-10 text-sm text-brand-light sm:grid-cols-2 lg:grid-cols-4 [&_dt]:mb-2 [&_dt]:text-[var(--muted)]">
             <div>
-              <span className="text-brand-primary block mb-2">{'// DIRECT_EMAIL'}</span>
-              <a href="mailto:info@xbitinnovations.com" className="text-white hover:text-brand-primary transition-colors">
-                info@xbitinnovations.com
-              </a>
+              <dt>Email</dt>
+              <dd><a href="mailto:info@xbitinnovations.com" className="hover:text-brand-primary">info@xbitinnovations.com</a></dd>
             </div>
             <div>
-              <span className="text-brand-primary block mb-2">{'// VOICE_LINE'}</span>
-              <a href="tel:4794129908" className="text-white hover:text-brand-primary transition-colors">
-                (479) 412-9908
-              </a>
+              <dt>Phone</dt>
+              <dd><a href="tel:+14794129908" className="hover:text-brand-primary">(479) 412-9908</a></dd>
             </div>
             <div>
-              <span className="text-brand-primary block mb-2">{'// PHYSICAL_REGION'}</span>
-              <span className="text-white">Arkansas, USA</span>
+              <dt>Location</dt>
+              <dd>Arkansas, USA</dd>
             </div>
             <div>
-              <span className="text-brand-primary block mb-2">{'// SERVICE_HOURS'}</span>
-              <span className="text-white">Mon–Fri // 08:00–18:00 CST</span>
+              <dt>Office hours</dt>
+              <dd>Mon–Fri, 8 am to 6 pm Central</dd>
             </div>
-          </div>
+          </dl>
         </section>
 
         {/* ── FAQ ── */}
         <section className="bg-brand-light py-24 md:py-32 relative border-t border-[oklch(20%_0.01_230)]">
           <div className="max-w-3xl mx-auto px-6">
             <div className="mb-16 text-center">
-              <span className="font-mono text-xs uppercase tracking-widest text-brand-primary mb-3 block">
-                [ SERVICE_SPECIFICATIONS ]
-              </span>
               <h2
                 className="font-display font-bold text-brand-dark leading-tight"
                 style={{ fontSize: 'clamp(2rem, 4vw + 0.5rem, 3rem)' }}
               >
-                Frequently Asked Questions
+                Frequently asked questions
               </h2>
             </div>
 

@@ -29,6 +29,12 @@ export const metadata: Metadata = {
     description:
       'Custom software development, IT consulting, cloud solutions, and blockchain technology from Arkansas, USA.',
     locale: 'en_US',
+    images: [{
+      url: 'https://xbitinnovations.com/xbit-stack.webp',
+      width: 1254,
+      height: 1254,
+      alt: 'Xbit Innovations circuit emblem on an exploded computing module',
+    }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -43,6 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${outfit.variable} ${plusJakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

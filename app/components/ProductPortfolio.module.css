@@ -1,0 +1,42 @@
+.preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.84;
+  border-radius: 0.8rem;
+  background: #12181b;
+}
+
+/* The app store artwork includes both a phone and a heading. Frame the phone. */
+.preview[data-product="xrpay-cash"] {
+  background: #f2ede5;
+}
+
+.preview[data-product="xrpay-cash"] img {
+  object-fit: contain;
+  object-position: center;
+  translate: 0 12%;
+  scale: 2.4;
+  mask-image: linear-gradient(to right, transparent 37.4%, black 39.7% 60.3%, transparent 62.6%);
+}
+
+.preview[data-product="meshada"] {
+  background: #242321;
+}
+
+.preview[data-product="meshada"] img {
+  object-fit: contain;
+  scale: 1.68;
+  translate: 0 37%;
+  mask-image: linear-gradient(to right, transparent 34%, black 37% 63%, transparent 66%);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    aspect-ratio: 3.6;
+  }
+
+  .banner img {
+    object-position: center 36%;
+  }
+}
