@@ -132,6 +132,16 @@ export default function LeadInbox() {
         if (controller.signal.aborted) return;
         setResults(data);
         setError('');
+        const url = new URL(window.location.href);
+        const id = Number(url.searchParams.get('lead'));
+        if (Number.isSafeInteger(id) && id > 0) {
+          const lead = data.leads.find(item => item.id === id)
+            ?? await api('leads', { id }, 'POST', controller.signal);
+          if (controller.signal.aborted) return;
+          url.searchParams.delete('lead');
+          window.history.replaceState(null, '', url);
+          setSelected(lead);
+        }
       } catch (err) {
         if (controller.signal.aborted) return;
         if (err instanceof SignInRequired) lock();

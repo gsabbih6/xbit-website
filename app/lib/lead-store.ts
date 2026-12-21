@@ -9,7 +9,7 @@ let connection: DatabaseSync | undefined;
 export function database() {
   if (connection) return connection;
 
-  // Never fall back to the container's disposable filesystem on Railway.
+  // Production must use an explicitly configured persistent directory.
   const volume = process.env.RAILWAY_VOLUME_MOUNT_PATH;
   let directory = process.env.RAILWAY_ENVIRONMENT_ID ? volume : process.env.LEADS_DATA_DIR;
   if (!directory && process.env.NODE_ENV === 'development') {
@@ -37,6 +37,18 @@ export function database() {
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, expiresAt INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS lead_alerts (
+      leadId INTEGER PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      nextAttempt INTEGER NOT NULL,
+      sentAt INTEGER
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS pending_alerts ON lead_alerts (nextAttempt) WHERE sentAt IS NULL;
+    -- Insert and enqueue in the same transaction. Retries that insert no lead
+    -- generate no alert, and existing leads aren't backfilled on upgrade.
+    CREATE TRIGGER IF NOT EXISTS queue_new_lead AFTER INSERT ON leads BEGIN
+      INSERT INTO lead_alerts (leadId, nextAttempt) VALUES (NEW.id, NEW.createdAt);
+    END;
   `);
   connection = db;
   return db;
@@ -56,6 +68,10 @@ export function recordSubmission(lead: Submission) {
         AND company = $company AND budget = $budget
     )
   `).run({ ...lead, now, cutoff: now - 5 * 60_000 });
+}
+
+export function findLead(id: number) {
+  return database().prepare('SELECT * FROM leads WHERE id = ?').get(id) as Lead | undefined;
 }
 
 export function listLeads(search: string, source: string, stage: string, requestedPage: number): Inbox {

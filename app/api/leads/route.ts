@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { deliverAlerts } from '@/app/lib/lead-alerts';
 import { recordSubmission } from '@/app/lib/lead-store';
 import { readBody, tooManyRequests } from '@/app/lib/lead-request';
 
@@ -41,7 +43,6 @@ export async function POST(request: Request) {
       utmMedium: clean(body.utmMedium, 160),
       utmCampaign: clean(body.utmCampaign, 160),
     });
-    return Response.json({ ok: true });
   } catch {
     console.error('Failed to save a website inquiry. Check the lead database and volume.');
     return Response.json(
@@ -49,4 +50,7 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
+
+  if (process.env.LEAD_ALERT_TO) after(deliverAlerts);
+  return Response.json({ ok: true });
 }

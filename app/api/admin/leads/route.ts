@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { isSignedIn, reply, sameOrigin, unavailable } from '@/app/lib/lead-auth';
 import { readBody } from '@/app/lib/lead-request';
-import { listLeads, updateLead } from '@/app/lib/lead-store';
+import { findLead, listLeads, updateLead } from '@/app/lib/lead-store';
 import { stages, type Stage } from '@/app/lib/leads';
 
 function isStage(value: unknown): value is Stage {
@@ -17,6 +17,10 @@ async function handle(request: NextRequest) {
     const { stage, source, search, page, id, notes, revision } = body;
     // Keep search terms, which can include personal details, out of access logs.
     if (request.method === 'POST') {
+      if (typeof id === 'number' && Number.isSafeInteger(id)) {
+        const lead = findLead(id);
+        return lead ? reply(lead) : reply({ error: 'Lead not found.' }, 404);
+      }
       return reply(listLeads(
         typeof search === 'string' ? search.trim().slice(0, 200) : '',
         typeof source === 'string' ? source : '',

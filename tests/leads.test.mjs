@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as delay } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -15,13 +18,24 @@ const contact = {
 const plan = { ...contact, source: 'homepage-build-plan', budget: '', message: '' };
 
 // Use the production router and a temporary volume. Never contact the live site.
-async function runServer(directory, check) {
+async function runServer(directory, check, mail = {}) {
+  // Intercept SendGrid in the child process. No test can use real credentials.
+  const stub = `
+    const original = globalThis.fetch;
+    globalThis.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url !== 'https://api.sendgrid.com/v3/mail/send') return original(input, init);
+      return original(process.env.LOCAL_RECEIVER, init);
+    };
+  `;
   const child = spawn(process.execPath, [
+    '--import', 'data:text/javascript,' + encodeURIComponent(stub),
     'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '0',
   ], {
     env: {
       ...process.env, NODE_ENV: 'production', LEADS_ADMIN_KEY: key,
       RAILWAY_ENVIRONMENT_ID: 'test', RAILWAY_VOLUME_MOUNT_PATH: directory,
+      LEAD_ALERT_TO: '', LEAD_ALERT_FROM: '', SENDGRID_API_KEY: 'local-only', ...mail,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -103,4 +117,65 @@ test('a missing volume cannot produce a false confirmation', async () => {
     assert.equal((await send('leads', plan)).status, 503);
     assert.equal((await send('admin/session', { key })).status, 503);
   });
+});
+
+test('new leads queue once, failed alerts survive restarts, and mail links require sign-in', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'xbit-alerts-'));
+  const requests = [];
+  const mail = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    assert.equal(request.headers.authorization, 'Bearer local-only');
+    requests.push(JSON.parse(body));
+    response.writeHead(requests.length === 1 ? 503 : 202);
+    response.end();
+  });
+  mail.listen(0, '127.0.0.1');
+  await once(mail, 'listening');
+  const env = {
+    LOCAL_RECEIVER: 'http://127.0.0.1:' + mail.address().port,
+    LEAD_ALERT_FROM: 'sender@example.com', LEAD_ALERT_TO: 'owner@example.com',
+  };
+  const db = new DatabaseSync(join(directory, 'leads.sqlite'));
+  const waitFor = async (condition) => {
+    for (let i = 0; i < 100; i++) {
+      if (condition()) return;
+      await delay(100);
+    }
+    assert.fail('Timed out waiting for alert worker');
+  };
+  try {
+    await runServer(directory, async send => {
+      for (const body of [contact, contact, { ...plan, website: 'spam' }, plan]) {
+        assert.deepEqual(await (await send('leads', body)).json(), { ok: true });
+      }
+      await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 1);
+      assert.equal(requests.length, 2);
+      assert.equal(db.prepare('SELECT count(*) AS n FROM lead_alerts').get().n, 2);
+      assert.equal((await send('admin/leads', { id: 1 })).status, 401);
+      const cookie = await signIn(send);
+      assert.equal((await (await send('admin/leads', { id: 1 }, cookie)).json()).email, contact.email);
+    }, env);
+    // Advance retry eligibility before starting a new process with no new form activity.
+    db.exec('UPDATE lead_alerts SET nextAttempt = 0 WHERE sentAt IS NULL');
+    await runServer(directory, async () => {
+      await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 2);
+    }, env);
+    assert.equal(requests.length, 3);
+    assert.deepEqual(requests[2], requests[0]);
+    assert.deepEqual(new Set(requests.map(r => r.subject)), new Set([
+      'New Xbit contact request #1', 'New Xbit build plan request #2',
+    ]));
+    for (const item of requests) {
+      assert.equal(item.from.email, 'sender@example.com');
+      assert.deepEqual(item.personalizations, [{ to: [{ email: 'owner@example.com' }] }]);
+      assert.ok(item.content[0].value.includes('https://www.xbitinnovations.com/admin/leads?lead=' + item.subject.split('#')[1]));
+      assert.ok(!JSON.stringify(item).includes(contact.email));
+      assert.ok(!JSON.stringify(item).includes(contact.message));
+    }
+  } finally {
+    mail.close();
+    db.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });

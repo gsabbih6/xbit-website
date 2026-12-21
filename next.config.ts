@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  ...(process.env.XBIT_STANDALONE === '1' && {
+    output: 'standalone',
+    experimental: { cpus: 2 },
+  }),
+  poweredByHeader: false,
   async headers() {
     return [{
       source: "/admin/:path*",
