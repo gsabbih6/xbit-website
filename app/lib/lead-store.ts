@@ -49,6 +49,17 @@ export function database() {
     CREATE TRIGGER IF NOT EXISTS queue_new_lead AFTER INSERT ON leads BEGIN
       INSERT INTO lead_alerts (leadId, nextAttempt) VALUES (NEW.id, NEW.createdAt);
     END;
+    -- Keep visitor delivery independent of operator alerts, including on upgrades.
+    CREATE TABLE IF NOT EXISTS lead_confirmations (
+      leadId INTEGER PRIMARY KEY REFERENCES leads(id) ON DELETE CASCADE,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      nextAttempt INTEGER NOT NULL,
+      sentAt INTEGER
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS pending_confirmations ON lead_confirmations (nextAttempt) WHERE sentAt IS NULL;
+    CREATE TRIGGER IF NOT EXISTS confirm_new_lead AFTER INSERT ON leads BEGIN
+      INSERT INTO lead_confirmations (leadId, nextAttempt) VALUES (NEW.id, NEW.createdAt);
+    END;
   `);
   connection = db;
   return db;

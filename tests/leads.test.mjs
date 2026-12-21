@@ -128,15 +128,20 @@ test('a missing volume cannot produce a false confirmation', async () => {
   });
 });
 
-test('new leads queue once, failed alerts survive restarts, and mail links require sign-in', async () => {
+test('alerts and confirmations queue once, retry independently and keep visitor mail private', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'xbit-alerts-'));
   const requests = [];
   const mail = createServer(async (request, response) => {
     let body = '';
     for await (const chunk of request) body += chunk;
     assert.equal(request.headers.authorization, 'Bearer local-only');
-    requests.push(JSON.parse(body));
-    response.writeHead(requests.length === 1 ? 503 : 202);
+    const item = JSON.parse(body);
+    const firstAttempt = !requests.some(r => r.subject === item.subject);
+    requests.push(item);
+    // Fail one operator alert and the other form's visitor receipt.
+    const fail = item.subject === 'New Xbit contact request #1' ||
+      item.subject === 'We received your build plan request | Xbit Innovations';
+    response.writeHead(firstAttempt && fail ? 503 : 202);
     response.end();
   });
   mail.listen(0, '127.0.0.1');
@@ -158,9 +163,12 @@ test('new leads queue once, failed alerts survive restarts, and mail links requi
       for (const body of [contact, contact, { ...plan, website: 'spam' }, plan]) {
         assert.deepEqual(await (await send('leads', body)).json(), { ok: true });
       }
-      await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 1);
-      assert.equal(requests.length, 2);
+      await waitFor(() => requests.length === 4 &&
+        db.prepare('SELECT sentAt FROM lead_alerts WHERE leadId = 2').get()?.sentAt &&
+        db.prepare('SELECT sentAt FROM lead_confirmations WHERE leadId = 1').get()?.sentAt);
+      assert.equal(requests.length, 4);
       assert.equal(db.prepare('SELECT count(*) AS n FROM lead_alerts').get().n, 2);
+      assert.equal(db.prepare('SELECT count(*) AS n FROM lead_confirmations').get().n, 2);
       assert.equal((await send('admin/leads', { id: 1 })).status, 401);
       const cookie = await signIn(send);
       assert.equal((await (await send('admin/leads', { id: 1 }, cookie)).json()).email, contact.email);
@@ -168,15 +176,19 @@ test('new leads queue once, failed alerts survive restarts, and mail links requi
     // Advance retry eligibility before starting a new process with no new form activity.
     db.exec("UPDATE leads SET notes = 'Private operator note'");
     db.exec('UPDATE lead_alerts SET nextAttempt = 0 WHERE sentAt IS NULL');
+    db.exec('UPDATE lead_confirmations SET nextAttempt = 0 WHERE sentAt IS NULL');
     await runServer(directory, async () => {
-      await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 2);
+      await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 2 &&
+        db.prepare('SELECT count(*) AS n FROM lead_confirmations WHERE sentAt IS NOT NULL').get().n === 2);
     }, env);
-    assert.equal(requests.length, 3);
-    assert.deepEqual(requests[2], requests[0]);
-    assert.deepEqual(new Set(requests.map(r => r.subject)), new Set([
+    assert.equal(requests.length, 6);
+    const alerts = requests.filter(item => item.subject.startsWith('New Xbit'));
+    assert.equal(alerts.length, 3);
+    assert.deepEqual(alerts[2], alerts[0]);
+    assert.deepEqual(new Set(alerts.map(r => r.subject)), new Set([
       'New Xbit contact request #1', 'New Xbit build plan request #2',
     ]));
-    for (const item of requests) {
+    for (const item of alerts) {
       assert.equal(item.from.email, 'sender@example.com');
       assert.deepEqual(item.personalizations, [{ to: [{ email: 'owner@example.com' }] }]);
       const id = item.subject.split('#')[1];
@@ -198,6 +210,25 @@ test('new leads queue once, failed alerts survive restarts, and mail links requi
       } else {
         assert.ok(!plain.includes('Budget:'));
         assert.ok(plain.includes('No additional project details provided.'));
+      }
+    }
+    const receipts = requests.filter(item => item.subject.startsWith('We received'));
+    assert.equal(receipts.length, 3);
+    assert.deepEqual(receipts[2], receipts[1]);
+    for (const [index, item] of receipts.entries()) {
+      const recipient = index === 0 ? contact : plan;
+      const request = index === 0 ? 'project request' : 'build plan request';
+      assert.equal(item.from.email, 'sender@example.com');
+      assert.deepEqual(item.personalizations, [{ to: [{ email: recipient.email }] }]);
+      assert.deepEqual(item.reply_to, { email: 'info@xbitinnovations.com' });
+      assert.equal(item.subject, 'We received your ' + request + ' | Xbit Innovations');
+      assert.deepEqual(item.content.map(p => p.type), ['text/plain', 'text/html']);
+      for (const part of item.content) {
+        assert.ok(part.value.includes('We received your ' + request));
+        assert.ok(part.value.includes('get back to you within one business day'));
+        for (const value of ['owner@example.com', '/admin/', 'Private operator note', 'Test brief', recipient.name, recipient.email, recipient.pageUrl]) {
+          assert.ok(!part.value.includes(value), 'Visitor confirmation exposed ' + value);
+        }
       }
     }
   } finally {

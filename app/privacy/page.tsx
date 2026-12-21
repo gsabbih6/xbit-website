@@ -178,7 +178,8 @@ const sections = [
           authentication, email, customer support, payments, analytics, and
           advertising, where those services are used. We store new contact and build plan
           requests in a private database managed by Xbit Innovations. We use
-          Twilio SendGrid to email your submission to our team so we can reply.
+          Twilio SendGrid to send you a confirmation and email your submission
+          to our team so we can reply.
           We use Calendly to schedule meetings. When you load or use the
           embedded calendar, Calendly receives information from your browser. See the{' '}
           <a className={linkClass} href="https://calendly.com/legal/privacy-notice">
