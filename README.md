@@ -16,7 +16,7 @@ Set the following server-side environment variables at runtime.
 - `LEAD_ALERT_FROM` must be an address on a verified SendGrid domain.
 - `LEAD_ALERT_TO` is the single operator address for both forms. Leave this unset for local development.
 
-Each new lead queues an alert in the same SQLite transaction. Existing records are not backfilled. An alert contains the form type, lead number, time and an authenticated link. Visitor contact details and messages stay in the inbox.
+Each new lead queues an alert in the same SQLite transaction. Existing records are not backfilled. The operator receives the full submitted contact and project details, attribution, timestamp, and a link to manage the lead. Reply in your email client to contact the visitor directly. The verified sender and operator recipient stay fixed. Only the visitor's address goes into `Reply-To`. Private notes stay in the lead inbox.
 
 The server sends after the response and checks pending work on startup and every ten seconds. Failed attempts retry after 30 seconds with exponential backoff up to one hour. Inspect `lead_alerts` for pending rows where `sentAt IS NULL`. A timestamp indicates SendGrid accepted the request. Delivery can repeat if the server loses the response after acceptance.
 

@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 import { deliverAlerts } from '@/app/lib/lead-alerts';
 import { recordSubmission } from '@/app/lib/lead-store';
+import { isLeadEmail } from '@/app/lib/leads';
 import { readBody, tooManyRequests } from '@/app/lib/lead-request';
 
 function clean(value: unknown, length: number) {
@@ -20,12 +21,12 @@ export async function POST(request: Request) {
 
   const { source } = body;
   const name = clean(body.name, 120);
-  const email = clean(body.email, 200).toLowerCase();
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const service = clean(body.service, 160);
   const message = clean(body.message, 4000);
   const budget = clean(body.budget, 80);
   if (
-    !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !service ||
+    !name || !isLeadEmail(email) || !service ||
     (source !== 'contact-project-brief' && source !== 'homepage-build-plan') ||
     (source === 'contact-project-brief' && (!message || !budget))
   ) {

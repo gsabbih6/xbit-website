@@ -12,10 +12,16 @@ import { test } from 'node:test';
 
 const key = randomBytes(32).toString('hex');
 const contact = {
-  name: 'Delivery Test', email: 'test@example.com', service: 'Other',
-  source: 'contact-project-brief', message: 'Test brief', budget: 'Not Sure',
+  name: 'Delivery Test', email: 'test+contact@example.com', service: 'Other',
+  source: 'contact-project-brief', message: 'Test brief\n<em>Untrusted</em> & more', budget: 'Not Sure',
+  phone: '+1 (501) 555-0100', company: 'Example & Co',
+  pageUrl: 'https://www.xbitinnovations.com/contact', referrer: 'https://example.org/',
+  utmSource: 'newsletter', utmMedium: 'email', utmCampaign: 'winter',
 };
-const plan = { ...contact, source: 'homepage-build-plan', budget: '', message: '' };
+const plan = {
+  name: 'Build Plan Test', email: 'plan@example.org', source: 'homepage-build-plan',
+  service: 'Build a new product', message: '', pageUrl: 'https://www.xbitinnovations.com/',
+};
 
 // Use the production router and a temporary volume. Never contact the live site.
 async function runServer(directory, check, mail = {}) {
@@ -81,6 +87,9 @@ test('both forms persist through a restart, respect access controls and support 
       assert.equal((await send('leads', null)).status, 400);
       assert.equal((await send('leads', { ...contact, budget: '' })).status, 400);
       assert.equal((await send('leads', { ...plan, email: 'invalid' })).status, 400);
+      for (const email of ['a@example.org\r\nBcc:b@example.org', 'a,b@example.org', 'a@example.org;other', 'a@example.org?bcc=other']) {
+        assert.equal((await send('leads', { ...plan, email })).status, 400);
+      }
       assert.equal((await send('leads', { ...plan, message: 'a'.repeat(50000) })).status, 400);
       assert.equal((await send('leads', { ...plan, name: 'Bot', website: 'bot' })).status, 200);
       for (const body of [contact, plan, contact]) {
@@ -157,6 +166,7 @@ test('new leads queue once, failed alerts survive restarts, and mail links requi
       assert.equal((await (await send('admin/leads', { id: 1 }, cookie)).json()).email, contact.email);
     }, env);
     // Advance retry eligibility before starting a new process with no new form activity.
+    db.exec("UPDATE leads SET notes = 'Private operator note'");
     db.exec('UPDATE lead_alerts SET nextAttempt = 0 WHERE sentAt IS NULL');
     await runServer(directory, async () => {
       await waitFor(() => db.prepare('SELECT count(*) AS n FROM lead_alerts WHERE sentAt IS NOT NULL').get().n === 2);
@@ -169,9 +179,26 @@ test('new leads queue once, failed alerts survive restarts, and mail links requi
     for (const item of requests) {
       assert.equal(item.from.email, 'sender@example.com');
       assert.deepEqual(item.personalizations, [{ to: [{ email: 'owner@example.com' }] }]);
-      assert.ok(item.content[0].value.includes('https://www.xbitinnovations.com/admin/leads?lead=' + item.subject.split('#')[1]));
-      assert.ok(!JSON.stringify(item).includes(contact.email));
-      assert.ok(!JSON.stringify(item).includes(contact.message));
+      const id = item.subject.split('#')[1];
+      const expected = id === '1' ? contact : plan;
+      assert.deepEqual(item.reply_to, { email: expected.email });
+      assert.deepEqual(item.content.map(part => part.type), ['text/plain', 'text/html']);
+      const [plain, html] = item.content.map(part => part.value);
+      for (const body of [plain, html]) {
+        assert.ok(body.includes('https://www.xbitinnovations.com/admin/leads?lead=' + id));
+        assert.ok(body.includes(expected.email));
+        assert.ok(!body.includes('Private operator note'));
+      }
+      for (const [key, value] of Object.entries(expected)) {
+        if (key !== 'source') assert.ok(plain.includes(value), 'Missing ' + key);
+      }
+      if (expected === contact) {
+        assert.ok(html.includes('Example &amp; Co'));
+        assert.ok(html.includes('Test brief<br>&lt;em&gt;Untrusted&lt;/em&gt; &amp; more'));
+      } else {
+        assert.ok(!plain.includes('Budget:'));
+        assert.ok(plain.includes('No additional project details provided.'));
+      }
     }
   } finally {
     mail.close();

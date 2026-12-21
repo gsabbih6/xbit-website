@@ -7,6 +7,12 @@ export const sources = {
 export type Stage = typeof stages[number];
 export type Source = keyof typeof sources;
 
+// A visitor can supply exactly one mailbox, never display names or header fields.
+export function isLeadEmail(value: string) {
+  return value.length <= 200 &&
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(value);
+}
+
 export type Submission = {
   name: string;
   email: string;
